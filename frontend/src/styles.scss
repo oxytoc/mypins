@@ -1,0 +1,14 @@
+/* You can add global styles to this file, and also import other style files */
+html, body, app-root {
+  margin: 0;
+  padding: 0;
+  block-size: 100%;  // Равносильно height: 100% при горизонтальном письме
+  inline-size: 100%; // Равносильно width: 100%
+}
+
+tui-root {
+  display: block;
+  min-block-size: 100%;
+  inline-size: 100%;
+}
+

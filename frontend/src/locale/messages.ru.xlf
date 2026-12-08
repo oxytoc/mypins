@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="loggingOutText" datatype="html">
+        <source>Выход...</source>
+      </trans-unit>
+      <trans-unit id="logoutText" datatype="html">
+        <source>Выйти</source>
+      </trans-unit>
+      <trans-unit id="loginText" datatype="html">
+        <source>Войти</source>
+      </trans-unit>
+      <trans-unit id="loginHeader" datatype="html">
+        <source>Вход</source>
+      </trans-unit>
+      <trans-unit id="loggingInText" datatype="html">
+        <source>Вход...</source>
+      </trans-unit>
+      <trans-unit id="loginEmailLabel" datatype="html">
+        <source>Email</source>
+      </trans-unit>
+      <trans-unit id="loginPasswordLabel" datatype="html">
+        <source>Пароль</source>
+      </trans-unit>
+      <trans-unit id="loginFailedFallback" datatype="html">
+        <source>Не удалось войти</source>
+      </trans-unit>
+      <trans-unit id="navGalleries" datatype="html">
+        <source>Галереи</source>
+      </trans-unit>
+      <trans-unit id="menuAdmin" datatype="html">
+        <source>Мои галереи</source>
+      </trans-unit>
+      <trans-unit id="feedError" datatype="html">
+        <source>Не удалось загрузить галереи</source>
+      </trans-unit>
+      <trans-unit id="feedEmpty" datatype="html">
+        <source>Галерей пока нет</source>
+      </trans-unit>
+      <trans-unit id="galleryNotFound" datatype="html">
+        <source>Галерея не найдена</source>
+      </trans-unit>
+      <trans-unit id="pinTitle" datatype="html">
+        <source>Приватная галерея</source>
+      </trans-unit>
+      <trans-unit id="pinSubtitle" datatype="html">
+        <source>Введите PIN-код, который выдал вам фотограф</source>
+      </trans-unit>
+      <trans-unit id="pinLabel" datatype="html">
+        <source>PIN-код</source>
+      </trans-unit>
+      <trans-unit id="pinWrong" datatype="html">
+        <source>Неверный PIN-код</source>
+      </trans-unit>
+      <trans-unit id="pinSubmit" datatype="html">
+        <source>Открыть галерею</source>
+      </trans-unit>
+      <trans-unit id="galleryEmpty" datatype="html">
+        <source>В этой галерее пока нет фотографий</source>
+      </trans-unit>
+      <trans-unit id="photoBackToGallery" datatype="html">
+        <source>Назад в галерею</source>
+      </trans-unit>
+      <trans-unit id="photoAccessDenied" datatype="html">
+        <source>Это фото из приватной галереи. Вернитесь назад и введите PIN-код.</source>
+      </trans-unit>
+      <trans-unit id="photoNotFound" datatype="html">
+        <source>Фото не найдено</source>
+      </trans-unit>
+      <trans-unit id="adminGalleriesTitle" datatype="html">
+        <source>Мои галереи</source>
+      </trans-unit>
+      <trans-unit id="adminGalleriesEmpty" datatype="html">
+        <source>У вас пока нет галерей</source>
+      </trans-unit>
+      <trans-unit id="adminCreateGallery" datatype="html">
+        <source>Новая галерея</source>
+      </trans-unit>
+      <trans-unit id="adminBadgePrivate" datatype="html">
+        <source>Приватная</source>
+      </trans-unit>
+      <trans-unit id="dragHandle" datatype="html">
+        <source>Перетащите, чтобы изменить порядок</source>
+      </trans-unit>
+      <trans-unit id="reorderError" datatype="html">
+        <source>Не удалось сохранить порядок</source>
+      </trans-unit>
+      <trans-unit id="coverError" datatype="html">
+        <source>Не удалось установить обложку</source>
+      </trans-unit>
+      <trans-unit id="coverBadge" datatype="html">
+        <source>Обложка</source>
+      </trans-unit>
+      <trans-unit id="makeCover" datatype="html">
+        <source>Сделать обложкой</source>
+      </trans-unit>
+      <trans-unit id="badgePrivate" datatype="html">
+        <source>Приватная</source>
+      </trans-unit>
+      <trans-unit id="adminGalleryError" datatype="html">
+        <source>Не удалось загрузить галерею</source>
+      </trans-unit>
+      <trans-unit id="editGalleryLink" datatype="html">
+        <source>Редактировать</source>
+      </trans-unit>
+      <trans-unit id="pinSetNote" datatype="html">
+        <source>PIN установлен</source>
+      </trans-unit>
+      <trans-unit id="uploadTitle" datatype="html">
+        <source>Загрузка фотографий</source>
+      </trans-unit>
+      <trans-unit id="photosTitle" datatype="html">
+        <source>Фотографии</source>
+      </trans-unit>
+      <trans-unit id="adminNoPhotos" datatype="html">
+        <source>Фотографий пока нет — загрузите первые</source>
+      </trans-unit>
+      <trans-unit id="formEditTitle" datatype="html">
+        <source>Редактировать галерею</source>
+      </trans-unit>
+      <trans-unit id="formCreateTitle" datatype="html">
+        <source>Новая галерея</source>
+      </trans-unit>
+      <trans-unit id="formTitle" datatype="html">
+        <source>Название</source>
+      </trans-unit>
+      <trans-unit id="formDescription" datatype="html">
+        <source>Описание</source>
+      </trans-unit>
+      <trans-unit id="formPrivate" datatype="html">
+        <source>Приватная галерея (доступ по ссылке + PIN)</source>
+      </trans-unit>
+      <trans-unit id="formPin" datatype="html">
+        <source>PIN-код</source>
+      </trans-unit>
+      <trans-unit id="formPinHint" datatype="html">
+        <source> — оставьте пустым, чтобы не менять</source>
+      </trans-unit>
+      <trans-unit id="formError" datatype="html">
+        <source>Не удалось сохранить галерею. Проверьте формат PIN (4 цифры).</source>
+      </trans-unit>
+      <trans-unit id="formCancel" datatype="html">
+        <source>Отмена</source>
+      </trans-unit>
+      <trans-unit id="formSave" datatype="html">
+        <source>Сохранить</source>
+      </trans-unit>
+      <trans-unit id="formPhotos" datatype="html">
+        <source>Фотографии</source>
+      </trans-unit>
+      <trans-unit id="formPhotosHint" datatype="html">
+        <source> Выберите JPG, PNG или GIF, до 10 МБ каждый </source>
+      </trans-unit>
+      <trans-unit id="formUploadPartial" datatype="html">
+        <source> Часть фото не загрузилась — повторите загрузку на странице галереи </source>
+      </trans-unit>
+      <trans-unit id="formOpenGallery" datatype="html">
+        <source>Открыть галерею</source>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

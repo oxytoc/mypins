@@ -1,0 +1,55 @@
+<div class="auth-container">
+  <form
+    tuiForm
+    class="auth-card"
+    [formGroup]="form"
+    (ngSubmit)="login()"
+    [style.max-width.rem]="32"
+    appearance="floating"
+    tuiCardLarge
+  >
+    <header tuiHeader>
+      <h1 tuiTitle i18n="@@loginHeader">Login</h1>
+    </header>
+
+    <tui-textfield>
+      <label tuiLabel i18n="@@loginEmailLabel">Email</label>
+      <input
+        tuiInput
+        type="email"
+        formControlName="email"
+        autocomplete="username"
+        id="login-email"
+        name="email"
+      />
+    </tui-textfield>
+    <tui-error formControlName="email" />
+
+    <tui-textfield>
+      <label tuiLabel i18n="@@loginPasswordLabel">Password</label>
+      <input
+        tuiInput
+        type="password"
+        formControlName="password"
+        autocomplete="current-password"
+        id="login-password"
+        name="password"
+      />
+    </tui-textfield>
+    <tui-error formControlName="password" />
+
+    @if (error(); as err) {
+      <p class="form-error">{{ err }}</p>
+    }
+
+    <footer>
+      <button tuiButton type="submit" [disabled]="form.invalid || pending()">
+        @if (pending()) {
+          <ng-container i18n="@@loggingInText">Logging in...</ng-container>
+        } @else {
+          <ng-container i18n="@@loginText">Login</ng-container>
+        }
+      </button>
+    </footer>
+  </form>
+</div>

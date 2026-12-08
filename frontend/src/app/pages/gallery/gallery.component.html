@@ -1,0 +1,48 @@
+@if (loading()) {
+  <tui-loader />
+} @else if (loadError()) {
+  <div tuiNotification appearance="negative">
+    <div i18n="@@galleryNotFound">Gallery not found</div>
+  </div>
+} @else if (showPinForm()) {
+  <form tuiForm tuiCardLarge class="pin-card" [formGroup]="form" (ngSubmit)="submitPin()">
+    <h1 class="tui-text_h3" i18n="@@pinTitle">Private gallery</h1>
+    <p i18n="@@pinSubtitle">Enter the PIN code the photographer gave you</p>
+    <tui-textfield tuiTextfieldSize="l">
+      <label tuiLabel i18n="@@pinLabel">PIN code</label>
+      <input tuiInput type="password" inputmode="numeric" maxlength="4" formControlName="pinCode" />
+    </tui-textfield>
+    <tui-error formControlName="pinCode" />
+    @if (accessError()) {
+      <div tuiNotification appearance="negative" class="pin-error">
+        <div i18n="@@pinWrong">Wrong PIN code</div>
+      </div>
+    }
+    <button
+      type="submit"
+      tuiButton
+      appearance="primary"
+      size="l"
+      class="pin-submit"
+      [disabled]="form.invalid || accessPending()"
+      i18n="@@pinSubmit"
+    >
+      Open gallery
+    </button>
+  </form>
+} @else if (gallery(); as g) {
+  <h1 class="tui-text_h3 gallery-title">{{ g.title }}</h1>
+  @if (g.description) {
+    <p class="gallery-description">{{ g.description }}</p>
+  }
+  <div class="photo-grid">
+    @for (photo of photos(); track photo.id) {
+      <a [routerLink]="['/gallery', g.slug, 'photo', photo.id]" class="photo-item">
+        <img [src]="photo.thumbUrl" [alt]="g.title" loading="lazy" decoding="async" />
+      </a>
+    }
+  </div>
+  @if (photos().length === 0) {
+    <p class="empty" i18n="@@galleryEmpty">This gallery has no photos yet</p>
+  }
+}

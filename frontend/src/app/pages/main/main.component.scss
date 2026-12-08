@@ -1,0 +1,59 @@
+tui-app-bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+
+  // Taiga даёт :first/:last-child margin: 0 -1em — компенсируем,
+  // чтобы логотип и правые ссылки не обрезались краями экрана
+  padding-inline: 1rem;
+}
+
+.logo-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  color: inherit;
+  font-weight: 600;
+}
+
+.bar-end {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  padding-inline: 0.5rem;
+  text-decoration: none;
+  color: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--tui-text-primary-link);
+  }
+}
+
+.icon-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: none;
+  padding: 0;
+  background: transparent;
+  border-radius: 50%;
+  text-decoration: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: var(--tui-background-neutral-1);
+  }
+}

@@ -1,0 +1,643 @@
+openapi: 3.0.3
+info:
+  title: self-pins API
+  description: |
+    API персонального сайта фотографа: публичное портфолио + приватные
+    клиентские галереи с доступом по 4-значному PIN-коду.
+
+    Аутентификация фотографа — сессионная HttpOnly-кука (Ktor Sessions,
+    HMAC-подпись). Доступ к приватной галерее — отдельная кука
+    GalleryAccessSession (7 дней).
+  version: 0.0.1
+servers:
+  - url: /api
+    description: Local development (через Nginx)
+
+paths:
+  /health:
+    get:
+      summary: Проверка здоровья сервера
+      tags: [System]
+      responses:
+        "200":
+          description: Сервер работает
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /auth/login:
+    post:
+      summary: Логин фотографа
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Успешный вход, ставится сессионная кука
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+        "401":
+          description: Неверный email или пароль
+
+  /auth/logout:
+    post:
+      summary: Логаут (очистка сессии)
+      tags: [Auth]
+      responses:
+        "204":
+          description: Сессия очищена
+
+  /auth/me:
+    get:
+      summary: Текущий пользователь
+      tags: [Auth]
+      responses:
+        "200":
+          description: Пользователь сессии или null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+
+  /galleries/public:
+    get:
+      summary: Лента публичных фото (курсорная пагинация)
+      description: |
+        Keyset-пагинация по (created_at, id). Курсор — opaque-строка.
+        `nextCursor: null` означает конец ленты.
+      tags: [Public]
+      parameters:
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Страница ленты
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhotoFeedResponse"
+
+  /galleries/cards:
+    get:
+      summary: Карточки публичных галерей для главной (курсорная пагинация)
+      description: |
+        Только публичные галереи, порядок — sort_order ASC, id ASC.
+        Keyset-курсор — opaque-строка "<sortOrder>:<uuid>".
+        Обложка — выбранное фото галереи, иначе последнее фото; нет фото — cover: null.
+        `nextCursor: null` означает конец ленты.
+      tags: [Public]
+      parameters:
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Страница карточек
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GalleryCardsResponse"
+
+  /galleries/{slug}:
+    get:
+      summary: Метаданные галереи по slug
+      tags: [Public]
+      parameters:
+        - $ref: "#/components/parameters/Slug"
+      responses:
+        "200":
+          description: Метаданные + признак доступа (для приватной)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GalleryResponse"
+        "404":
+          description: Галерея не найдена
+
+  /galleries/{slug}/access:
+    post:
+      summary: Получить доступ к приватной галерее по PIN
+      tags: [Public]
+      parameters:
+        - $ref: "#/components/parameters/Slug"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GalleryAccessRequest"
+      responses:
+        "200":
+          description: PIN верный, ставится кука GalleryAccessSession (7 дней)
+        "401":
+          description: Неверный PIN
+        "404":
+          description: Галерея не найдена
+
+  /galleries/{slug}/photos:
+    get:
+      summary: Фото галереи
+      tags: [Public]
+      parameters:
+        - $ref: "#/components/parameters/Slug"
+      responses:
+        "200":
+          description: Список фото
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PhotoResponse"
+        "403":
+          description: Приватная галерея без доступа
+
+  /media/{key}:
+    get:
+      summary: Раздача объектов MinIO (public, immutable-кэш)
+      description: |
+        Публичный эндпоинт: ключ содержит UUID и служит capability-токеном.
+        Формат ключа: `photos/{uuid}.{ext}` или `thumbs/{uuid}.jpg`.
+      tags: [Media]
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^(photos|thumbs)/[0-9a-f-]{36}\.(jpg|jpeg|png|gif)$'
+      responses:
+        "200":
+          description: Байты объекта
+        "404":
+          description: Объект не найден
+
+  /admin/galleries:
+    get:
+      summary: Список галерей (все, включая приватные; порядок sort_order ASC, createdAt DESC, id)
+      tags: [Admin]
+      responses:
+        "200":
+          description: Список
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GalleryResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      summary: Создать галерею
+      tags: [Admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGalleryRequest"
+      responses:
+        "201":
+          description: Создана
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GalleryResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /admin/galleries/order:
+    put:
+      summary: Порядок карточек галерей на главной (drag-and-drop)
+      description: |
+        sort_order = индекс в списке ids. Галереи владельца, не вошедшие в список,
+        получают последующие индексы в текущем порядке. Все id должны принадлежать
+        владельцу, без дублей.
+      tags: [Admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReorderRequest"
+      responses:
+        "204":
+          description: Порядок сохранён
+        "400":
+          description: Невалидный UUID или дубли id
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Один из id не принадлежит владельцу
+
+  /admin/galleries/{id}/cover:
+    put:
+      summary: Обложка галереи
+      description: |
+        coverPhotoId: null — сбросить обложку (карточка возьмёт последнее фото).
+        Фото должно существовать и принадлежать этой галерее.
+      tags: [Admin]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CoverRequest"
+      responses:
+        "200":
+          description: Обновлённая галерея
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GalleryResponse"
+        "400":
+          description: Невалидный UUID или фото не принадлежит галерее
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Галерея или фото не найдены
+
+  /admin/galleries/{id}:
+    get:
+      summary: Получить галерею по id (только владелец)
+      tags: [Admin]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Галерея
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GalleryResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Не найдена или не принадлежит владельцу
+    put:
+      summary: Изменить галерею
+      tags: [Admin]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateGalleryRequest"
+      responses:
+        "200":
+          description: Обновлена
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GalleryResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Не найдена
+    delete:
+      summary: Удалить галерею (каскадно — фото из MinIO)
+      tags: [Admin]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Удалена
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Не найдена
+
+  /admin/photos/presign:
+    post:
+      summary: Presigned PUT URL для прямой загрузки в MinIO
+      tags: [Admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PresignRequest"
+      responses:
+        "200":
+          description: URL и ключ
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PresignResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /admin/photos/commit:
+    post:
+      summary: Финализация загрузки (thumb + запись в БД)
+      description: |
+        Ktor скачивает оригинал из MinIO, делает thumb (thumbnailator,
+        300px, JPEG), льёт thumb обратно и сохраняет оба ключа в БД.
+        Синхронно, в пределах запроса.
+      tags: [Admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommitRequest"
+      responses:
+        "200":
+          description: Фото создано
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhotoResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Объект не найден в MinIO
+
+  /admin/photos/{id}:
+    delete:
+      summary: Удалить фото (включая объекты MinIO)
+      tags: [Admin]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Удалено
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Не найдено
+
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Slug:
+      name: slug
+      in: path
+      required: true
+      schema:
+        type: string
+
+  responses:
+    Unauthorized:
+      description: Требуется сессия фотографа
+
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          example: ok
+        timestamp:
+          type: string
+          format: date-time
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    UserResponse:
+      type: object
+      nullable: true
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+
+    GalleryResponse:
+      type: object
+      required: [id, slug, title, isPrivate, hasPinCode, hasAccess, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        isPrivate:
+          type: boolean
+        hasPinCode:
+          type: boolean
+        hasAccess:
+          type: boolean
+          description: true для публичной, для приватной — есть ли доступ (кука или владелец)
+        coverPhotoId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Выбранная обложка; null = auto-fallback на последнее фото
+        createdAt:
+          type: string
+          format: date-time
+
+    CoverRequest:
+      type: object
+      properties:
+        coverPhotoId:
+          type: string
+          format: uuid
+          nullable: true
+          description: "null = сбросить обложку (auto-fallback)"
+
+    ReorderRequest:
+      type: object
+      required: [ids]
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Галереи владельца в желаемом порядке, без дублей
+
+    GalleryCoverResponse:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+          description: thumbUrl фото обложки (/api/media/thumbs/...)
+        width:
+          type: integer
+          nullable: true
+        height:
+          type: integer
+          nullable: true
+
+    GalleryCardResponse:
+      type: object
+      required: [id, slug, title, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        cover:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/GalleryCoverResponse"
+          description: "null = в галерее нет фото"
+        createdAt:
+          type: string
+          format: date-time
+
+    GalleryCardsResponse:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/GalleryCardResponse"
+        nextCursor:
+          type: string
+          nullable: true
+          description: "null = лента закончилась; формат \"<sortOrder>:<uuid>\""
+
+    CreateGalleryRequest:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          nullable: true
+        isPrivate:
+          type: boolean
+          default: false
+        pinCode:
+          type: string
+          description: "Ровно 4 цифры; обязателен для приватной галереи"
+
+    UpdateGalleryRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        isPrivate:
+          type: boolean
+        pinCode:
+          type: string
+          nullable: true
+          description: "null/отсутствует = не менять PIN"
+
+    GalleryAccessRequest:
+      type: object
+      required: [pinCode]
+      properties:
+        pinCode:
+          type: string
+
+    PhotoResponse:
+      type: object
+      required: [id, galleryId, gallerySlug, originalUrl, thumbUrl, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        galleryId:
+          type: string
+          format: uuid
+        gallerySlug:
+          type: string
+          description: "slug галереи-владельца фото (для ссылок /gallery/{slug})"
+        originalUrl:
+          type: string
+        thumbUrl:
+          type: string
+        width:
+          type: integer
+          nullable: true
+        height:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    PhotoFeedResponse:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PhotoResponse"
+        nextCursor:
+          type: string
+          nullable: true
+          description: "null = лента закончилась"
+
+    PresignRequest:
+      type: object
+      required: [contentType]
+      properties:
+        contentType:
+          type: string
+          enum: [image/jpeg, image/png, image/gif]
+
+    PresignResponse:
+      type: object
+      required: [uploadUrl, key]
+      properties:
+        uploadUrl:
+          type: string
+        key:
+          type: string
+          example: photos/0b8f...-32.jpg
+
+    CommitRequest:
+      type: object
+      required: [galleryId, key]
+      properties:
+        galleryId:
+          type: string
+          format: uuid
+        key:
+          type: string

@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="adminGalleriesTitle" datatype="html">
+        <source>My galleries</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/galleries.component.html</context>
+          <context context-type="linenumber">1,4</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reorderError" datatype="html">
+        <source>Failed to save the order</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/galleries.component.html</context>
+          <context context-type="linenumber">8,11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="adminGalleriesEmpty" datatype="html">
+        <source>You have no galleries yet</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/galleries.component.html</context>
+          <context context-type="linenumber">13,16</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="dragHandle" datatype="html">
+        <source>Drag to reorder</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/galleries.component.html</context>
+          <context context-type="linenumber">22,23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="adminBadgePrivate" datatype="html">
+        <source>Private</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/galleries.component.html</context>
+          <context context-type="linenumber">31,33</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="adminCreateGallery" datatype="html">
+        <source> New gallery</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/galleries.component.html</context>
+          <context context-type="linenumber">39,42</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="formEditTitle" datatype="html">
+        <source>Edit gallery</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-form.component.html</context>
+          <context context-type="linenumber">3,5</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="formCreateTitle" datatype="html">
+        <source>New gallery</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-form.component.html</context>
+          <context context-type="linenumber">5,9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="formTitle" datatype="html">
+        <source>Title</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-form.component.html</context>
+          <context context-type="linenumber">22,23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="formDescription" datatype="html">
+        <source>Description</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-form.component.html</context>
+          <context context-type="linenumber">30,31</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="formPrivate" datatype="html">
+        <source>Private gallery (access by link + PIN)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-form.component.html</context>
+          <context context-type="linenumber">38,41</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="formPin" datatype="html">
+        <source>PIN code</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-form.component.html</context>
+          <context context-type="linenumber">45,46</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="formPinHint" datatype="html">
+        <source> — leave empty to keep the current one</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-form.component.html</context>
+          <context context-type="linenumber">48,49</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="formPhotos" datatype="html">
+        <source>Photos</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-form.component.html</context>
+          <context context-type="linenumber">66,67</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="formPhotosHint" datatype="html">
+        <source> Select JPG, PNG or GIF up to 10 MB each </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-form.component.html</context>
+          <context context-type="linenumber">77,78</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="formUploadPartial" datatype="html">
+        <source> Some photos failed to upload — retry them on the gallery page </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-form.component.html</context>
+          <context context-type="linenumber">115,116</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="formOpenGallery" datatype="html">
+        <source>Open gallery</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-form.component.html</context>
+          <context context-type="linenumber">123,125</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="formError" datatype="html">
+        <source>Could not save the gallery. Check the PIN format (4 digits).</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-form.component.html</context>
+          <context context-type="linenumber">133,135</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="formCancel" datatype="html">
+        <source>Cancel</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-form.component.html</context>
+          <context context-type="linenumber">139,141</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="formSave" datatype="html">
+        <source> Save </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-form.component.html</context>
+          <context context-type="linenumber">148,149</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="adminGalleryError" datatype="html">
+        <source>Failed to load the gallery</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-page.component.html</context>
+          <context context-type="linenumber">5,7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="badgePrivate" datatype="html">
+        <source>Private</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-page.component.html</context>
+          <context context-type="linenumber">12,13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pinSetNote" datatype="html">
+        <source>PIN is set</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-page.component.html</context>
+          <context context-type="linenumber">17,19</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="editGalleryLink" datatype="html">
+        <source> Edit</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-page.component.html</context>
+          <context context-type="linenumber">31,35</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="uploadTitle" datatype="html">
+        <source>Upload photos</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-page.component.html</context>
+          <context context-type="linenumber">40,41</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="coverError" datatype="html">
+        <source>Failed to set the cover</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-page.component.html</context>
+          <context context-type="linenumber">93,97</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="photosTitle" datatype="html">
+        <source>Photos</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-page.component.html</context>
+          <context context-type="linenumber">99,100</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="coverBadge" datatype="html">
+        <source>Cover</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-page.component.html</context>
+          <context context-type="linenumber">105,106</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="makeCover" datatype="html">
+        <source>Set as cover</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-page.component.html</context>
+          <context context-type="linenumber">113,114</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="adminNoPhotos" datatype="html">
+        <source>No photos yet — upload the first ones</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/admin/gallery-page.component.html</context>
+          <context context-type="linenumber">132,135</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="galleryNotFound" datatype="html">
+        <source>Gallery not found</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/gallery/gallery.component.html</context>
+          <context context-type="linenumber">5,7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pinTitle" datatype="html">
+        <source>Private gallery</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/gallery/gallery.component.html</context>
+          <context context-type="linenumber">9,10</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pinSubtitle" datatype="html">
+        <source>Enter the PIN code the photographer gave you</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/gallery/gallery.component.html</context>
+          <context context-type="linenumber">10,11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pinLabel" datatype="html">
+        <source>PIN code</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/gallery/gallery.component.html</context>
+          <context context-type="linenumber">12,13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pinWrong" datatype="html">
+        <source>Wrong PIN code</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/gallery/gallery.component.html</context>
+          <context context-type="linenumber">18,20</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pinSubmit" datatype="html">
+        <source> Open gallery </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/gallery/gallery.component.html</context>
+          <context context-type="linenumber">30,32</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="galleryEmpty" datatype="html">
+        <source>This gallery has no photos yet</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/gallery/gallery.component.html</context>
+          <context context-type="linenumber">46,49</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="photoBackToGallery" datatype="html">
+        <source> Back to gallery
+</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/gallery/photo-page.component.html</context>
+          <context context-type="linenumber">9,12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="photoAccessDenied" datatype="html">
+        <source> This photo belongs to a private gallery. Go back and enter the PIN code. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/gallery/photo-page.component.html</context>
+          <context context-type="linenumber">16,19</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="photoNotFound" datatype="html">
+        <source>Photo not found</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/gallery/photo-page.component.html</context>
+          <context context-type="linenumber">25,28</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="feedError" datatype="html">
+        <source>Failed to load galleries</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/home/home.component.html</context>
+          <context context-type="linenumber">10,12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="feedEmpty" datatype="html">
+        <source>No galleries published yet</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/home/home.component.html</context>
+          <context context-type="linenumber">14,16</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="loginHeader" datatype="html">
+        <source>Login</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/login/login.component.html</context>
+          <context context-type="linenumber">12,15</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="loginEmailLabel" datatype="html">
+        <source>Email</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/login/login.component.html</context>
+          <context context-type="linenumber">16,18</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="loginPasswordLabel" datatype="html">
+        <source>Password</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/login/login.component.html</context>
+          <context context-type="linenumber">29,31</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="loggingInText" datatype="html">
+        <source>Logging in...</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/login/login.component.html</context>
+          <context context-type="linenumber">48,49</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="loginText" datatype="html">
+        <source>Login</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/login/login.component.html</context>
+          <context context-type="linenumber">50,51</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="loginFailedFallback" datatype="html">
+        <source>Login failed</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/login/login.component.ts</context>
+          <context context-type="linenumber">57</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="navGalleries" datatype="html">
+        <source>Galleries</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/main/main.component.html</context>
+          <context context-type="linenumber">9,11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="menuAdmin" datatype="html">
+        <source>My galleries</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/main/main.component.html</context>
+          <context context-type="linenumber">21,22</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="loggingOutText" datatype="html">
+        <source>Logging out...</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/main/main.component.html</context>
+          <context context-type="linenumber">24,25</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="logoutText" datatype="html">
+        <source>Logout</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/main/main.component.html</context>
+          <context context-type="linenumber">26,27</context>
+        </context-group>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

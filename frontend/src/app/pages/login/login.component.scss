@@ -1,0 +1,23 @@
+.auth-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-block-size: 100dvb;
+  inline-size: 100%;
+
+  background-color: var(--tui-background-neutral-1, #f5f5f5);
+
+  padding-block: 16px;
+  padding-inline: 16px;
+  box-sizing: border-box;
+}
+
+.auth-card {
+  inline-size: 100%;
+  max-inline-size: 400px;
+}
+
+.form-error {
+  color: var(--tui-status-error, #d93025);
+}

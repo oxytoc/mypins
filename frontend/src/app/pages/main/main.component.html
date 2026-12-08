@@ -1,0 +1,41 @@
+<tui-app-bar size="l">
+  <a tuiSlot="start" routerLink="/" class="logo-link">
+    <tui-icon icon="@tui.camera" />
+    self-pins
+  </a>
+
+  @if (auth.isAuthenticated()) {
+    <div tuiSlot="end" class="bar-end">
+      <a routerLink="/admin/galleries" class="nav-link" i18n="@@navGalleries">Galleries</a>
+      <button
+        type="button"
+        class="icon-link"
+        [tuiDropdown]="userMenu"
+        [(tuiDropdownOpen)]="menuOpen"
+        [disabled]="loggingOut()"
+      >
+        <tui-icon icon="@tui.user" />
+      </button>
+      <ng-template #userMenu>
+        <tui-data-list>
+          <a tuiOption routerLink="/admin/galleries" i18n="@@menuAdmin">My galleries</a>
+          <button tuiOption type="button" (click)="logout()">
+            @if (loggingOut()) {
+              <ng-container i18n="@@loggingOutText">Logging out...</ng-container>
+            } @else {
+              <ng-container i18n="@@logoutText">Logout</ng-container>
+            }
+          </button>
+        </tui-data-list>
+      </ng-template>
+    </div>
+  } @else {
+    <a tuiSlot="end" routerLink="/login" class="icon-link">
+      <tui-icon icon="@tui.log-in" />
+    </a>
+  }
+</tui-app-bar>
+
+<main class="main-content">
+  <router-outlet />
+</main>

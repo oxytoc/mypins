@@ -1,0 +1,134 @@
+@if (loading()) {
+  <tui-loader />
+} @else if (error()) {
+  <div tuiNotification appearance="negative">
+    <div i18n="@@adminGalleryError">Failed to load the gallery</div>
+  </div>
+} @else if (gallery(); as g) {
+  <header class="page-head">
+    <div>
+      <h1 class="tui-text_h3">{{ g.title }}</h1>
+      @if (g.isPrivate) {
+        <span tuiBadge size="s" i18n="@@badgePrivate">Private</span>
+        <a class="slug-link" [routerLink]="['/gallery', g.slug]" target="_blank">
+          /gallery/{{ g.slug }}
+        </a>
+        @if (g.hasPinCode) {
+          <span class="pin-note" i18n="@@pinSetNote">PIN is set</span>
+        }
+      } @else {
+        <a class="slug-link" [routerLink]="['/gallery', g.slug]" target="_blank">
+          /gallery/{{ g.slug }}
+        </a>
+      }
+    </div>
+    <a
+      tuiButton
+      appearance="secondary"
+      [routerLink]="['/admin/galleries', g.id, 'edit']"
+      i18n="@@editGalleryLink"
+    >
+      Edit</a
+    >
+  </header>
+
+  @if (g.description) {
+    <p class="description">{{ g.description }}</p>
+  }
+
+  <section class="upload-section" [formGroup]="form">
+    <h2 class="tui-text_h6" i18n="@@uploadTitle">Upload photos</h2>
+    <label tuiInputFiles="m">
+      <input
+        tuiInputFiles
+        type="file"
+        formControlName="files"
+        [accept]="acceptedTypes"
+        [multiple]="true"
+        [maxFileSize]="maxFileSize"
+      />
+    </label>
+
+    @if (uploads().length > 0) {
+      <div class="upload-list">
+        @for (item of uploads(); track item.id) {
+          <div class="upload-row">
+            <span class="upload-name">{{ item.file.name }}</span>
+            @switch (item.state) {
+              @case ('uploading') {
+                <progress tuiProgressBar size="s" [max]="100" [value]="item.progress"></progress>
+              }
+              @case ('committing') {
+                <tui-loader size="s" />
+              }
+              @case ('done') {
+                <tui-icon icon="@tui.check" class="ok" />
+                <button
+                  type="button"
+                  tuiIconButton
+                  size="xs"
+                  icon-start="@tui.x"
+                  (click)="removeUpload(item)"
+                ></button>
+              }
+              @case ('error') {
+                <tui-icon icon="@tui.circle-alert" class="fail" />
+                <button
+                  type="button"
+                  tuiIconButton
+                  size="xs"
+                  icon-start="@tui.x"
+                  (click)="removeUpload(item)"
+                ></button>
+              }
+            }
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  @if (coverError()) {
+    <div tuiNotification appearance="negative">
+      <div i18n="@@coverError">Failed to set the cover</div>
+    </div>
+  }
+
+  @if (photos().length > 0) {
+    <section class="photos-section">
+      <h2 class="tui-text_h6" i18n="@@photosTitle">Photos</h2>
+      <div class="photo-grid">
+        @for (photo of photos(); track photo.id) {
+          <div class="photo-tile photo-item" [class.photo-tile--cover]="photo.id === g.coverPhotoId">
+            <img [src]="photo.thumbUrl" [alt]="photo.id" loading="lazy" />
+            @if (photo.id === g.coverPhotoId) {
+              <span class="cover-badge" tuiBadge size="s" i18n="@@coverBadge">Cover</span>
+            } @else {
+              <button
+                type="button"
+                tuiIconButton
+                size="s"
+                icon-start="@tui.star"
+                class="photo-cover"
+                title="Set as cover"
+                i18n-title="@@makeCover"
+                (click)="setCover(photo)"
+              ></button>
+            }
+            <button
+              type="button"
+              tuiIconButton
+              size="s"
+              appearance="negative"
+              icon-start="@tui.trash"
+              class="photo-delete"
+              (click)="removePhoto(photo)"
+            ></button>
+          </div>
+        }
+      </div>
+    </section>
+  } @else {
+    <p class="empty" i18n="@@adminNoPhotos">No photos yet — upload the first ones</p>
+  }
+}

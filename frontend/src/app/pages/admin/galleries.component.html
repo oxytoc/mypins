@@ -1,0 +1,41 @@
+<h1 class="tui-text_h3" i18n="@@adminGalleriesTitle">My galleries</h1>
+
+@if (loading()) {
+  <tui-loader />
+} @else {
+  @if (reorderError()) {
+    <div tuiNotification appearance="negative">
+      <div i18n="@@reorderError">Failed to save the order</div>
+    </div>
+  }
+  @if (galleries().length === 0) {
+    <div tuiNotification>
+      <div i18n="@@adminGalleriesEmpty">You have no galleries yet</div>
+    </div>
+  } @else {
+    <div class="gallery-list" cdkDropList (cdkDropListDropped)="drop($event)">
+      @for (gallery of galleries(); track gallery.id) {
+        <div class="gallery-row" cdkDrag>
+          <span
+            class="drag-handle"
+            cdkDragHandle
+            title="Drag to reorder"
+            i18n-title="@@dragHandle"
+            aria-hidden="true"
+          >
+            <tui-icon icon="@tui.menu" />
+          </span>
+          <a class="gallery-link" [routerLink]="['/admin/galleries', gallery.id]">
+            <span class="gallery-title">{{ gallery.title }}</span>
+            @if (gallery.isPrivate) {
+              <span tuiBadge size="s" i18n="@@adminBadgePrivate">Private</span>
+            }
+          </a>
+        </div>
+      }
+    </div>
+  }
+  <a tuiButton appearance="secondary" routerLink="/admin/galleries/new" i18n="@@adminCreateGallery">
+    New gallery</a
+  >
+}

@@ -1,0 +1,47 @@
+<div class="feed-container">
+  @if (loading()) {
+    <div class="masonry">
+      @for (placeholder of [0, 1, 2, 3, 4, 5, 6, 7]; track placeholder) {
+        <div class="gallery-card gallery-card--skeleton" [tuiSkeleton]="true"></div>
+      }
+    </div>
+  } @else if (error()) {
+    <div tuiNotification appearance="negative">
+      <div i18n="@@feedError">Failed to load galleries</div>
+    </div>
+  } @else if (cards().length === 0) {
+    <div class="feed-empty" appearance="floating" tuiCardLarge>
+      <p i18n="@@feedEmpty">No galleries published yet</p>
+    </div>
+  } @else {
+    <div class="masonry">
+      @for (card of cards(); track card.id) {
+        <a class="gallery-card" [routerLink]="['/gallery', card.slug]">
+          @if (card.cover; as cover) {
+            <img
+              class="gallery-cover"
+              [src]="cover.url"
+              [alt]="card.title"
+              [attr.width]="cover.width"
+              [attr.height]="cover.height"
+              loading="lazy"
+            />
+          } @else {
+            <div class="gallery-cover gallery-cover--placeholder" aria-hidden="true"></div>
+          }
+          <span class="gallery-title">{{ card.title }}</span>
+          @if (card.description) {
+            <span class="gallery-description">{{ card.description }}</span>
+          }
+        </a>
+      }
+    </div>
+
+    @if (loadingMore()) {
+      <div class="feed-more">
+        <tui-loader />
+      </div>
+    }
+  }
+  <div #sentinel class="sentinel"></div>
+</div>

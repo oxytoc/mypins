@@ -1,0 +1,33 @@
+:host {
+  display: block;
+  padding-block-end: 3rem;
+}
+
+.back-link {
+  margin-block: 1.5rem 1rem;
+}
+
+.state-message {
+  max-width: 32rem;
+  margin-inline: auto;
+}
+
+.original {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  /* Вертикальный бюджет страницы: app bar 4rem + back-link (1.5 + 2.75 + 1)rem
+     + padding-block-end хоста 3rem = 12.25rem. */
+  min-block-size: calc(100vh - 12.25rem);
+
+  img {
+    display: block;
+    margin-inline: auto;
+    /* 85vh — потолок; кламп по свободной высоте гарантирует, что портрет
+       не вылезает за viewport и не требует скролла. */
+    max-block-size: min(85vh, calc(100vh - 12.25rem));
+    max-inline-size: 100%;
+    object-fit: contain;
+    border-radius: var(--tui-radius-m);
+  }
+}

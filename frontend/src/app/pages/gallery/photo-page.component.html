@@ -1,0 +1,27 @@
+<a
+  tuiButton
+  appearance="secondary"
+  size="m"
+  class="back-link"
+  [routerLink]="['/gallery', slug()]"
+  i18n="@@photoBackToGallery"
+>
+  Back to gallery
+</a>
+@if (loading()) {
+  <tui-loader />
+} @else if (accessDenied()) {
+  <div tuiNotification appearance="negative" class="state-message">
+    <div i18n="@@photoAccessDenied">
+      This photo belongs to a private gallery. Go back and enter the PIN code.
+    </div>
+  </div>
+} @else if (photo(); as p) {
+  <figure class="original">
+    <img [src]="p.originalUrl" [alt]="gallery()?.title || ''" decoding="async" />
+  </figure>
+} @else {
+  <div tuiNotification appearance="negative" class="state-message">
+    <div i18n="@@photoNotFound">Photo not found</div>
+  </div>
+}

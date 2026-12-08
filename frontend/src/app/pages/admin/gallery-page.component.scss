@@ -1,0 +1,117 @@
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block: 1.5rem 0.75rem;
+}
+
+.slug-link {
+  margin-inline-start: 0.75rem;
+}
+
+.pin-note {
+  margin-inline-start: 0.75rem;
+  color: var(--tui-text-secondary);
+}
+
+.description {
+  color: var(--tui-text-secondary);
+  margin-block-end: 1.5rem;
+}
+
+.upload-section {
+  margin-block: 1.5rem;
+}
+
+.upload-list {
+  margin-block-start: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.upload-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  progress {
+    flex: 1;
+  }
+}
+
+.upload-name {
+  min-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ok {
+  color: var(--tui-text-positive);
+}
+
+.fail {
+  color: var(--tui-text-negative);
+}
+
+.photos-section {
+  margin-block-start: 2rem;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 300px);
+  gap: 0.75rem;
+  justify-content: center;
+  justify-items: center;
+  align-items: start;
+}
+
+.photo-item {
+  display: block;
+  max-width: 100%;
+}
+
+.photo-item img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.photo-tile {
+  position: relative;
+
+  img {
+    display: block;
+    border-radius: var(--tui-radius-m);
+  }
+}
+
+.photo-tile--cover img {
+  outline: 2px solid var(--tui-border-focus, var(--tui-text-action));
+  outline-offset: 2px;
+}
+
+.photo-delete {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
+.photo-cover {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+}
+
+.cover-badge {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+}
+
+.empty {
+  color: var(--tui-text-secondary);
+}

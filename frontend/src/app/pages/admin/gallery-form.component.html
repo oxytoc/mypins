@@ -1,0 +1,152 @@
+<h1 class="tui-text_h3">
+  @if (galleryId) {
+    <ng-container i18n="@@formEditTitle">Edit gallery</ng-container>
+  } @else {
+    <ng-container i18n="@@formCreateTitle">New gallery</ng-container>
+  }
+</h1>
+
+@if (loading()) {
+  <tui-loader />
+} @else {
+  <form
+    tuiForm
+    class="form-card"
+    appearance="floating"
+    tuiCardLarge
+    [formGroup]="form"
+    (ngSubmit)="save()"
+  >
+    <div class="form-field">
+      <tui-textfield>
+        <label tuiLabel i18n="@@formTitle">Title</label>
+        <input tuiInput formControlName="title" maxlength="120" />
+      </tui-textfield>
+      <tui-error formControlName="title" />
+    </div>
+
+    <div class="form-field">
+      <tui-textfield>
+        <label tuiLabel i18n="@@formDescription">Description</label>
+        <textarea tuiTextarea formControlName="description" [min]="3" [max]="3"></textarea>
+      </tui-textfield>
+      <tui-error formControlName="description" />
+    </div>
+
+    <label class="form-field switch-field">
+      <input tuiSwitch type="checkbox" formControlName="isPrivate" />
+      <span i18n="@@formPrivate">Private gallery (access by link + PIN)</span>
+    </label>
+
+    @if (isPrivate()) {
+      <div class="form-field">
+        <tui-textfield>
+          <label tuiLabel>
+            <ng-container i18n="@@formPin">PIN code</ng-container>
+            @if (galleryId) {
+              <span class="pin-hint" i18n="@@formPinHint">
+                — leave empty to keep the current one</span
+              >
+            }
+          </label>
+          <input
+            tuiInput
+            type="password"
+            inputmode="numeric"
+            maxlength="4"
+            formControlName="pinCode"
+          />
+        </tui-textfield>
+        <tui-error formControlName="pinCode" />
+      </div>
+    }
+
+    @if (!galleryId) {
+      <div class="form-field">
+        <span tuiLabel i18n="@@formPhotos">Photos</span>
+        <label class="files-drop" tuiInputFiles="m">
+          <input
+            tuiInputFiles
+            type="file"
+            formControlName="files"
+            [accept]="acceptedTypes"
+            [multiple]="true"
+            [maxFileSize]="maxFileSize"
+          />
+          <span class="files-hint" i18n="@@formPhotosHint">
+            Select JPG, PNG or GIF up to 10 MB each
+          </span>
+        </label>
+
+        @if (uploads().length > 0) {
+          <ul class="upload-list">
+            @for (item of uploads(); track item.id) {
+              <li class="upload-row">
+                <span class="upload-name">{{ item.file.name }}</span>
+                @switch (item.state()) {
+                  @case ('uploading') {
+                    <progress
+                      tuiProgressBar
+                      size="s"
+                      [max]="100"
+                      [value]="item.progress()"
+                    ></progress>
+                  }
+                  @case ('done') {
+                    <tui-icon icon="@tui.check" class="ok" />
+                  }
+                  @case ('error') {
+                    <tui-icon icon="@tui.circle-alert" class="fail" />
+                    <button
+                      type="button"
+                      tuiIconButton
+                      size="xs"
+                      icon-start="@tui.x"
+                      (click)="removeUpload(item)"
+                    ></button>
+                  }
+                }
+              </li>
+            }
+          </ul>
+          @if (failedUploads() > 0 && created()) {
+            <div tuiNotification appearance="warning">
+              <div i18n="@@formUploadPartial">
+                Some photos failed to upload — retry them on the gallery page
+              </div>
+              <a
+                tuiButton
+                appearance="neutral"
+                size="s"
+                [routerLink]="['/admin/galleries', createdGalleryId()]"
+                i18n="@@formOpenGallery"
+                >Open gallery</a
+              >
+            </div>
+          }
+        }
+      </div>
+    }
+
+    @if (error()) {
+      <div tuiNotification appearance="negative">
+        <div i18n="@@formError">Could not save the gallery. Check the PIN format (4 digits).</div>
+      </div>
+    }
+
+    <div class="form-actions">
+      <a tuiButton appearance="secondary" routerLink="/admin/galleries" i18n="@@formCancel"
+        >Cancel</a
+      >
+      <button
+        type="submit"
+        tuiButton
+        appearance="primary"
+        [disabled]="form.invalid || saving() || created()"
+        i18n="@@formSave"
+      >
+        Save
+      </button>
+    </div>
+  </form>
+}
