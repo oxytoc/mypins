@@ -57,7 +57,7 @@ export class PhotoPage implements OnInit {
           this.loading.set(true);
           this.accessDenied.set(false);
           // not-found не должен наследовать title/noindex предыдущей галереи.
-          this.#title.setTitle('self-pins — photography portfolio');
+          this.#title.setTitle('mypins — photography portfolio');
           this.#meta.removeTag('name="robots"');
           // bySlug и photos не валят друг друга: ошибки каждого потока → null/'denied'.
           return forkJoin({

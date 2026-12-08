@@ -52,7 +52,7 @@ export class AdminGalleries implements OnInit {
   readonly #reorder$ = new Subject<ReorderTask>();
 
   ngOnInit(): void {
-    this.#title.setTitle('My galleries — self-pins');
+    this.#title.setTitle('My galleries — mypins');
     this.#galleryService
       .list()
       .pipe(

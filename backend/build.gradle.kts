@@ -4,11 +4,11 @@ plugins {
     application
 }
 
-group = "com.selfgallery"
+group = "com.mypins"
 version = "0.0.1"
 
 application {
-    mainClass = "com.selfgallery.app.ApplicationKt"
+    mainClass = "com.mypins.app.ApplicationKt"
 }
 
 repositories {

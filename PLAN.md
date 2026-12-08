@@ -1,12 +1,17 @@
-# self-pins — Plan
+# mypins — Plan
 
-Перепланировка Pinterest-клона (PinMe) в персональный сайт фотографа: публичное портфолио + приватные клиентские галереи по PIN-коду. ТЗ — в `SPEC.md`.
+Персональный сайт фотографа: публичное портфолио (лента карточек галерей, SSR/SEO) +
+приватные клиентские галереи по ссылке и 4-значному PIN. ТЗ — в `SPEC.md`.
 
-## Стек (сохраняется)
+История: перепланировка Pinterest-клона (PinMe) → «self-pins» → **mypins**
+(ренейм 2026-12-08: пакет `com.mypins.app`, БД `mypins`/`mypins_dev`,
+бакет `mypins-images`, админ `admin@mypins.local`, каталог репозитория `mypins/`).
+
+## Стек
 
 | Component | Technology |
 |-----------|-----------|
-| Backend | Kotlin 2.4.0, JDK 26, Gradle 9.6.1 |
+| Backend | Kotlin 2.4.0, JDK 26, Gradle 9.6.1, пакет `com.mypins.app` |
 | Framework | Ktor 3.1.2 |
 | ORM | Exposed + HikariCP |
 | DI | Koin |
@@ -15,15 +20,14 @@
 | Frontend | Angular 21 (standalone, SSR, i18n RU/EN) |
 | UI Kit | Taiga UI 5.15 (Signals, ReactiveForms) |
 | SSR Node | Express 5 + http-proxy-middleware |
-| SSR mocks | @ng-web-apis/universal |
-| Database | PostgreSQL 17 |
-| Object storage | MinIO (presigned URLs, thumbnailator для thumbs) |
+| Database | PostgreSQL 17 (БД `mypins`, юзер `mypins`/`mypins_dev`) |
+| Object storage | MinIO (бакет `mypins-images`, presigned URLs, thumbnailator) |
 | Proxy (prod) | Nginx |
 | Dev infra | Docker Compose + Colima |
 
-## Целевая схема БД
+## Схема БД (текущая)
 
-### users (единственный фотограф)
+### users
 ```sql
 CREATE TABLE users (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -35,15 +39,18 @@ CREATE TABLE users (
 ### galleries
 ```sql
 CREATE TABLE galleries (
-  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  owner_id    UUID NOT NULL REFERENCES users(id),
-  slug        VARCHAR(120) NOT NULL UNIQUE,
-  title       VARCHAR(100) NOT NULL,
-  description TEXT,
-  is_private  BOOLEAN NOT NULL DEFAULT false,
-  pin_code    VARCHAR(255),            -- bcrypt-хэш 4-значного PIN
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id        UUID NOT NULL REFERENCES users(id),
+  slug            VARCHAR(120) NOT NULL UNIQUE,
+  title           VARCHAR(100) NOT NULL,
+  description     TEXT,
+  is_private      BOOLEAN NOT NULL DEFAULT false,
+  pin_code        VARCHAR(255),           -- bcrypt-хэш 4-значного PIN
+  cover_photo_id  UUID REFERENCES photos(id) ON DELETE SET NULL,
+  sort_order      INTEGER NOT NULL DEFAULT 0,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+CREATE INDEX galleries_sort_order_id_idx ON galleries (sort_order, id);
 ```
 
 ### photos
@@ -51,8 +58,8 @@ CREATE TABLE galleries (
 CREATE TABLE photos (
   id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   gallery_id   UUID NOT NULL REFERENCES galleries(id) ON DELETE CASCADE,
-  original_key TEXT NOT NULL,          -- ключ в MinIO: photos/{uuid}.{ext}
-  thumb_key    TEXT NOT NULL,          -- ключ в MinIO: thumbs/{uuid}.jpg
+  original_key TEXT NOT NULL,             -- photos/{uuid}.{ext}
+  thumb_key    TEXT NOT NULL,             -- thumbs/{uuid}.jpg
   width        INT,
   height       INT,
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -61,114 +68,118 @@ CREATE INDEX photos_created_at_id_idx ON photos (created_at DESC, id DESC);
 CREATE INDEX photos_gallery_id_idx ON photos (gallery_id);
 ```
 
-Миграция (SchemaMigrator, идемпотентно при старте): `DROP TABLE IF EXISTS pin_saves, pins, boards`, `ALTER TABLE users DROP COLUMN IF EXISTS username`, затем `SchemaUtils.create(...)`.
+Миграция (`SchemaMigrator`, идемпотентна при старте): DROP legacy-таблиц
+(`pin_saves`, `pins`, `boards`), DROP `users.username`, `SchemaUtils.create(...)`,
+затем идемпотентные ALTER для `cover_photo_id`/`sort_order` + FK + индекс,
+и backfill `sort_order` по `created_at DESC` (guard: только пока все `sort_order=0`;
+форма с коррелированным COUNT — совместима и с H2, где тесты гоняются).
 
-## API Endpoints (целевые)
+## API Endpoints (source of truth — `api-spec/openapi.yaml`)
 
 ### Public
 | Method | Path | Description |
 |--------|------|-------------|
-| POST   | /api/auth/login | Логин фотографа |
-| POST   | /api/auth/logout | Логаут |
-| GET    | /api/auth/me | Текущий пользователь |
-| GET    | /api/galleries/public?cursor= | Лента публичных фото (курсорная пагинация, keyset по created_at+id) |
-| GET    | /api/galleries/{slug} | Метаданные галереи + hasAccess |
-| POST   | /api/galleries/{slug}/access | Проверка PIN → кука GalleryAccessSession (7 дней) |
-| GET    | /api/galleries/{slug}/photos | Фото галереи (403 без доступа) |
-| GET    | /api/media/{key} | Раздача объектов MinIO (immutable-кэш) |
+| GET    | /api/health | health-check |
+| POST   | /api/auth/login · /api/auth/logout · GET /api/auth/me | сессия фотографа |
+| GET    | /api/galleries/cards?cursor= | лента карточек галерей для главной (обложка + title + description), keyset `(sort_order, id)` ASC, курсор `"<sortOrder>:<uuid>"` |
+| GET    | /api/galleries/public?cursor= | фото-лента публичных галерей, keyset `(created_at, id)`, курсор `"<epochMillis>:<uuid>"` (на фронте не используется — главная на cards) |
+| GET    | /api/galleries/{slug} | метаданные галереи + hasAccess |
+| POST   | /api/galleries/{slug}/access | проверка PIN → кука GalleryAccessSession (7 дней) |
+| GET    | /api/galleries/{slug}/photos | фото галереи (403 без доступа) |
+| GET    | /api/media/{key} | раздача originals/thumbs (UUID-as-capability, immutable-кэш 1y) |
 
 ### Admin (сессия)
 | Method | Path | Description |
 |--------|------|-------------|
-| GET/POST | /api/admin/galleries | Список / создание галерей |
-| PUT/DELETE | /api/admin/galleries/{id} | Изменение / удаление (каскадное удаление фото из MinIO) |
-| POST | /api/admin/photos/presign | Presigned PUT URL для прямой загрузки в MinIO |
-| POST | /api/admin/photos/commit | stat → thumb (thumbnailator 300px JPEG) → БД → PhotoResponse |
-| DELETE | /api/admin/photos/{id} | Удаление фото + объектов MinIO |
+| GET/POST | /api/admin/galleries | список (sort_order ASC) / создание |
+| GET/PUT/DELETE | /api/admin/galleries/{id} | галерея только владельцу (иначе 404) / изменение / каскадное удаление фото из MinIO |
+| PUT | /api/admin/galleries/{id}/cover | обложка (`coverPhotoId: null` = сброс, fallback на последнее фото) |
+| PUT | /api/admin/galleries/order | порядок карточек (drag-and-drop), `sort_order` = индекс в `ids` |
+| POST | /api/admin/photos/presign | presigned PUT URL (15 мин) |
+| POST | /api/admin/photos/commit | stat → проверка ≤ UPLOAD_MAX_SIZE_MB → thumb (JPEG 300px q0.85) → БД |
+| DELETE | /api/admin/photos/{id} | удаление фото + объектов MinIO |
 
 ## Ключевые проектные решения
 
-- **Курсор**: opaque-строка `"<ms>:<uuid>"` (createdAt+id); `nextCursor: null` = конец ленты.
-- **PIN-кука**: `GalleryAccessSession(ids: List<String>)`, HMAC тем же секретом, maxAge 7 дней.
-- **PIN-хранение**: bcrypt-хэш в `pin_code`; в API отдаётся только `hasPinCode`; пустое поле в форме редактирования = не менять.
-- **Thumbs**: всегда JPEG (`thumbs/{uuid}.jpg`, 300px по ширине, quality 0.85). WebP не поддерживается thumbnailator — загрузка только jpg/jpeg/png/gif.
-- **/api/media публичный** (UUID-as-capability, негадаемые ключи).
-- **commit синхронный** (Dispatchers.IO) — без фонового поллинга; пофайловый прогресс в UI.
-- **Admin-сид**: из env `ADMIN_EMAIL`/`ADMIN_PASSWORD` при старте, если пользователя нет.
-- **Auth-гард**: `AuthService.ready(): Promise<boolean>` + functional guard на `/admin/*`.
-- **pathRewrite в server.ts** (`'^/': '/api/'`) — рабочий (mount срезает префикс, rewrite возвращает), не «чинить».
+- **Два фида**: главная — карточки галерей (`/galleries/cards`, порядок задаёт админ);
+  `/galleries/public` — фото-лента, оставлена на будущее/внешнее использование.
+- **Курсоры opaque**: карточки `"<sortOrder>:<uuid>"`, фото `"<ms>:<uuid>"`;
+  `nextCursor: null` = конец ленты. Offset-пагинация запрещена.
+- **Обложка**: `cover_photo_id` (FK ON DELETE SET NULL), fallback — последнее фото;
+  резолв батчами (`findByIds` + `findByGalleryIds`), без N+1.
+- **PIN-кука**: `GalleryAccessSession(ids)`, HMAC тем же секретом, maxAge 7 дней;
+  в API отдаётся только `hasPinCode`; пустое поле в форме = не менять.
+- **Thumbs**: всегда JPEG (`thumbs/{uuid}.jpg`, 300px, q0.85); загрузка jpg/png/gif.
+- **commit синхронный** (Dispatchers.IO) — без фонового поллинга; лимит размера
+  проверяется по stat при commit (presigned URL на чтение не даём).
+- **Admin-сид**: env `ADMIN_EMAIL`/`ADMIN_PASSWORD` (дефолт `admin@mypins.local`/`admin123`).
+- **Auth-гард**: `AuthService.ready()` + functional guard на `/admin/*`, returnUrl
+  с защитой от open-redirect.
+- **pathRewrite в server.ts** (`'^/': '/api/'`) — рабочий, не «чинить».
+- DTO не генерируются: `openapi.yaml` + руками `model/*.kt` + `entities/*.model.ts`
+  одним коммитом при изменении контракта.
 
-## Implementation Stages (статус на 2026-12-05)
+## Implementation Stages
 
-### ✅ Stage 0: Docs & infra
-- SPEC.md, docker-compose (+ production-профиль nginx), README, openapi.yaml (все эндпоинты), Makefile.
-
-### ✅ Stage 1: Backend DB schema
-- SchemaMigrator, UserRepository, GalleryRepository, PhotoRepository.
-
-### ✅ Stage 2: Backend models/services/storage
-- Gallery/Photo модели и сервисы (курсорная пагинация), ImageProcessor.thumbnail, MinioStorage, thumbnailator.
-
-### ✅ Stage 3: Backend auth & seed
-- AuthRoutes, AdminSeeder, SessionHelpers (владелец проходит hasGalleryAccess), GalleryAccessSession, AppConfig ADMIN_*.
-
-### ✅ Stage 4: Backend routes
-- GalleryRoutes (public/access/photos), AdminRoutes (CRUD + presign/commit/delete), MediaRoutes, Application.kt.
-
-### ✅ Stage 5: Frontend cleanup & services
-- entities/gallery + entities/photo (presign/commit/upload с прогрессом), AuthService.ready(), auth guard с returnUrl.
-
-### ✅ Stage 6: Frontend public pages
-- Home + infinite scroll (IntersectionObserver), /gallery/:slug с PIN-формой и noindex.
-
-### ✅ Stage 7: Frontend admin & SEO
-- Админ-страницы (список, форма с PIN, очередь мультизагрузки), i18n RU/EN (36/36), app.spec.ts.
+### ✅ Stage 0–4: Backend (docs/infra, схема БД, модели/сервисы/хранилище, auth/seed, routes)
+### ✅ Stage 5–7: Frontend (entities/services, публичные страницы, админка + i18n)
+### ✅ Phase A: баги интеграции (2026-12-05) — gallerySlug в PhotoResponse, returnUrl, cleanup
+### ✅ Stage 8: карточная лента (M4, 2026-12) — `sort_order`, `cover_photo_id`,
+реorder drag-and-drop, выбор обложки, страница фото `/gallery/:slug/photo/:photoId`,
+backfill sort_order, `GET /api/admin/galleries/{id}`
+### ✅ Stage 9: тесты (2026-12-08, верифицировано)
+- Backend `./gradlew test` — **17/17 зелёные**: `CardsCursorTest` (4: encode/decode),
+  `ApiRoutesTest` (13: идемпотентная миграция + backfill, cards только публичные в
+  sort_order, пагинация с tie-break по id, fallback обложки, reorder, ownership,
+  404/400 на битый ввод, auth login/me/interceptor, PIN-флоу).
+- Frontend `npm test` — **61/61 в 8 spec-файлах** (home, gallery, photo-page,
+  admin-страницы, login, app), `npm run build` — успешно.
+- i18n: 52/52 ключей RU/EN.
 
 ---
 
-## Remaining Work (актуальный план, 2026-12-05)
+## Remaining Work (актуальный план, 2026-12-08)
 
-Код функционально готов, но не проверен end-to-end. Обнаружены баги интеграции.
-Порядок этапов обязателен: сначала фиксы, потом E2E-прогон, потом тесты.
-
-### ✅ Phase A: Баги интеграции (выполнено 2026-12-05, сабагент + ревью Commander)
-
-- [x] **A1. Ссылка на галерею из ленты** — `gallerySlug` добавлен в `PhotoResponse` (backend), все запросы PhotoRepository джоинят Galleries, openapi.yaml обновлён, главная линкует `/gallery/{photo.gallerySlug}`.
-- [x] **A2. Login игнорирует returnUrl** — login.component читает `returnUrl` с защитой от open-redirect (только относительный путь, не `//`).
-- [x] **A3. `console.log` удалён** из gallery.service.ts.
-
-Верификация: `compileKotlin` — BUILD SUCCESSFUL, `npm run build` — успешно, `npm test` — 2/2, prettier — чисто.
+### 📦 Phase 0: первый коммит
+Репозиторий без единого коммита; индекс готов (ренейм-изменения застейджены).
+Сделать initial commit текущего состояния.
 
 ### 🟠 Phase B: E2E-прогон основного флоу (ручная проверка, человек)
-
-Полный цикл, который подтвердит, что «главная пустая» — это просто пустая БД:
+⚠️ После ренейма старые данные не мигрируются: compose-проект теперь `mypins`,
+новая БД `mypins` и новый бакет `mypins-images` в новых volumes. Старый volume
+`self-gallery-app_pgdata` (и minio-данные) удалить при следующем запуске docker:
+`docker volume rm self-gallery-app_pgdata`.
 
 1. `make infra && make backend && make frontend`
-2. Логин env-админом → создать **публичную** галерею → загрузить 5+ фото → проверить masonry на главной и infinite scroll.
-   - [x] B0. Фикс E2E-багов (2026-12-05): реализован `GET /api/admin/galleries/{id}` (404 на странице галереи); в форму создания добавлен выбор фото (tuiInputFiles, очередь presign→PUT→commit, прогресс, частичный сбой не блокирует); форма отцентрована; openapi + wiki contracts обновлены; i18n RU добавлен.
-3. Создать **приватную** галерею с PIN → в инкогнито открыть `/gallery/{slug}` → PIN-форма → доступ по куке → фото видны; noindex в head.
-4. Клик по фото на главной → корректный переход в галерею (после A1).
-5. Клик «Galleries» без сессии → /login?returnUrl=… → после входа Landing на админ-список (после A2).
-6. Проверка thumbs в MinIO (`thumbs/{uuid}.jpg`), удаление фото/галереи каскадно чистит MinIO.
-7. SSR: view-source главной содержит `<img>`.
+2. Логин env-админом (`admin@mypins.local`/`admin123`) → создать **публичную**
+   галерею → загрузить 5+ фото → главная: карточки, infinite scroll; reorder
+   drag-and-drop сохраняет порядок; обложка ставится/сбрасывается.
+3. Создать **приватную** галерею с PIN → инкогнито `/gallery/{slug}` → PIN-форма →
+   доступ по куке → фото видны; noindex в head.
+4. Страница фото `/gallery/:slug/photo/:id` (из ленты и из галереи).
+5. Клик «Galleries» без сессии → /login?returnUrl=… → после входа админ-список.
+6. Thumbs в MinIO (`mypins-images/thumbs/{uuid}.jpg`); удаление фото/галереи
+   каскадно чистит MinIO.
+7. SSR: view-source главной содержит `<img>`, title mypins.
 
-### 🟡 Phase C: Тесты
-
-- [ ] Backend: тесты GalleryService (slug, PIN normalize/verify), PhotoService.publicFeed (курсор, без приватных), AuthRoutes (login/me 401). Сейчас тестов нет вообще.
-- [ ] Frontend: specs на GalleryService/PhotoService, home (пустое состояние, пагинация), gallery (PIN-флоу).
+### 🟡 Phase C: добивка тестов (опционально, покрытие уже приличное)
+- [ ] Backend: юнит-тесты GalleryService (slug, PIN normalize/verify) и
+      PhotoService пачкой к роутовым — сейчас всё покрыто через `ApiRoutesTest`.
+- [ ] Backend: media-routes (паттерн ключа, 404) и commit happy-path с моком MinIO.
+- [ ] Frontend: specs на GalleryService/PhotoService (HttpClient-модели).
 - [ ] `make prod` (nginx-профиль) — smoke по прод-сборке.
 
 ### 🟢 Phase D: Полировка (по желанию)
-
-- Пустая главная: добавить дружелюбный empty-state (сейчас «No photos published yet» — ок, но можно ссылку на логин для фотографа).
-- Проверка лимита размера файла на бэкенде (presign) — сейчас только клиентский фильтр 10 MB.
+- Пустая главная: empty-state «No galleries published yet» — ок, можно добавить
+  ссылку на логин для фотографа.
+- presign: ранняя проверка размера (сейчас лимит срабатывает на commit — 400/413).
 - Ревью security: SameSite/Secure куки в проде, CORS через nginx.
 
 ## Verification
 
-1. `make infra` → `make backend` → `make frontend`.
-2. Логин env-админом, создание приватной галереи (PIN), мультизагрузка, thumbs в MinIO.
-3. Публичная лента: masonry + infinite scroll без дублей.
-4. Инкогнито: PIN-форма → доступ по куке; noindex в head.
-5. SSR: view-source главной содержит `<img>`, title self-pins.
-6. `npm test` — зелёный.
+1. `./gradlew test` и `npm test` — зелёные (на 2026-12-08: 17/17 и 61/61).
+2. `make infra` → `make backend` → `make frontend`.
+3. Публичная галерея + фото → карточки на главной, reorder, обложка.
+4. Приватная галерея + PIN в инкогнито; noindex; страница фото.
+5. SSR: view-source главной содержит `<img>`.
+6. `make prod` — smoke (когда будет готов).

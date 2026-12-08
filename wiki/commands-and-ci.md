@@ -24,7 +24,7 @@ backend http://localhost:8080/api/health, MinIO console http://localhost:9001
 ## Backend
 
 - `./gradlew run` — запуск; `./gradlew build` — компиляция; `./gradlew test` — тесты
-  (сейчас отсутствуют).
+  (17 тестов: CardsCursorTest + ApiRoutesTest, зелёные на 2026-12-08).
 - Линтеры/форматтеры (ktlint, spotless) не настроены; стиль — по `back-code-style.md`.
 
 ## Frontend
@@ -45,8 +45,8 @@ sourceLocale `en`, локали `ru` (`messages.ru.xlf`). Сборка под л
 
 | Переменная | Дефолт |
 |---|---|
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@selfpins.local` / `admin123` |
-| `DB_URL` / `DB_USER` / `DB_PASSWORD` | `jdbc:postgresql://localhost:5432/pinterest` / `pinterest` / `pinterest_dev` |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@mypins.local` / `admin123` |
+| `DB_URL` / `DB_USER` / `DB_PASSWORD` | `jdbc:postgresql://localhost:5432/mypins` / `mypins` / `mypins_dev` |
 | `SESSION_SECRET` | dev-дефолт (≥32 символа) |
 | `MINIO_ENDPOINT` / `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` | `http://localhost:9000` / `minioadmin` / `minioadmin` |
 | `UPLOAD_MAX_SIZE_MB` | 10 |

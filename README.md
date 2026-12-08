@@ -1,4 +1,4 @@
-# self-pins
+# mypins
 
 Персональный сайт фотографа: публичное портфолио (masonry-лента, SSR/SEO) + приватные клиентские галереи по ссылке и 4-значному PIN-коду.
 
@@ -79,7 +79,7 @@ ADMIN_EMAIL, ADMIN_PASSWORD   # см. Makefile / docker-compose
 - удаляет legacy-таблицы Pinterest-клона (`pins`, `boards`, `pin_saves`), если они остались.
 
 После миграции `AdminSeeder` создаёт админа, если его ещё нет, из env
-`ADMIN_EMAIL` / `ADMIN_PASSWORD` (дефолты: `admin@selfpins.local` / `admin123`).
+`ADMIN_EMAIL` / `ADMIN_PASSWORD` (дефолты: `admin@mypins.local` / `admin123`).
 
 #### Запуск с существующей базой (данные сохраняются)
 
@@ -105,12 +105,12 @@ make backend        # схема создастся с нуля, админ за
 ```bash
 docker compose down
 docker volume ls                          # найти volume pgdata (префикс = имя каталога проекта)
-docker volume rm self-gallery-app_pgdata  # имя из вывода выше
+docker volume rm mypins_pgdata  # имя из вывода выше
 make infra && make backend
 ```
 
 Учётные данные БД/MinIO для локального подключения — в `docker-compose.yml`
-(`pinterest / pinterest_dev`, `minioadmin / minioadmin`); переопределяются env
+(`mypins / mypins_dev`, `minioadmin / minioadmin`); переопределяются env
 `DB_URL`, `DB_USER`, `DB_PASSWORD`, `MINIO_*` (см. `backend/config/AppConfig.kt`).
 
 ---
@@ -145,7 +145,7 @@ make prod
 ## Структура проекта
 
 ```
-self-pins/
+mypins/
 ├── backend/            # Kotlin/Ktor
 ├── frontend/           # Angular 21 (SSR)
 ├── api-spec/           # OpenAPI спецификация

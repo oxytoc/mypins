@@ -88,7 +88,7 @@ export class GalleryPageAdmin implements OnInit {
       .pipe(
         tap((gallery) => {
           this.gallery.set(gallery);
-          this.#title.setTitle(`${gallery.title} — self-pins`);
+          this.#title.setTitle(`${gallery.title} — mypins`);
         }),
         // Фото отдаются по slug: владелец проходит hasGalleryAccess на бэкенде
         concatMap((gallery) => this.#galleryService.photosByGallery(gallery)),

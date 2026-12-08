@@ -5,7 +5,7 @@
 ## Структура репозитория
 
 ```
-backend/src/main/kotlin/com/selfgallery/app/
+backend/src/main/kotlin/com/mypins/app/
 ├── config/          AppConfig (env + дефолты), единственный источник констант
 ├── di/Modules.kt    Koin-модули (single: GalleryService, PhotoService)
 ├── infrastructure/  DatabaseFactory, SchemaMigrator, MinioStorage, ImageProcessor, AdminSeeder
@@ -75,7 +75,7 @@ DTO нигде не генерируются: контракты заданы в
 
 ## Медиафайлы: MinIO + Thumbnailator
 
-- Бакет один (`MINIO_BUCKET`, дефолт `pinme-images`), префиксы `photos/` (оригиналы) и
+- Бакет один (`MINIO_BUCKET`, дефолт `mypins-images`), префиксы `photos/` (оригиналы) и
   `thumbs/` (превью). Ключи: `photos/{uuid}.{jpg|png|gif}`, `thumbs/{uuid}.jpg`.
 - Загрузка — трёхшаговый presign-флоу (файл не проходит через Ktor):
   1. `POST /api/admin/photos/presign {contentType}` → `{uploadUrl, key}` (PUT URL на 15 мин);

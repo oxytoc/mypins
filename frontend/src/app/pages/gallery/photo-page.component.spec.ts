@@ -251,7 +251,7 @@ describe('PhotoPage', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Photo not found');
-    expect(TestBed.inject(Title).getTitle()).toBe('self-pins — photography portfolio');
+    expect(TestBed.inject(Title).getTitle()).toBe('mypins — photography portfolio');
     expect(TestBed.inject(Meta).getTag('name="robots"')).toBeNull();
   });
 

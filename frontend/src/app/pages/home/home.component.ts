@@ -51,7 +51,7 @@ export class Home implements OnInit {
   readonly #page$ = new Subject<PageRequest>();
 
   ngOnInit(): void {
-    this.#title.setTitle('self-pins');
+    this.#title.setTitle('mypins');
     this.#page$
       .pipe(
         switchMap((req) =>

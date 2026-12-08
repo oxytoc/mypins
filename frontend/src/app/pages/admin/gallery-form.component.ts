@@ -89,7 +89,7 @@ export class GalleryForm implements OnInit {
   readonly maxFileSize = 10 * 1000 * 1000; // 10 MB — лимит на бэкенде
 
   ngOnInit(): void {
-    this.#title.setTitle('Gallery form — self-pins');
+    this.#title.setTitle('Gallery form — mypins');
     const id = this.#route.snapshot.paramMap.get('id');
     if (id) {
       this.galleryId = id;

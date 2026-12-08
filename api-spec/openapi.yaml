@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: self-pins API
+  title: mypins API
   description: |
     API персонального сайта фотографа: публичное портфолио + приватные
     клиентские галереи с доступом по 4-значному PIN-коду.

@@ -1,1 +1,1 @@
-rootProject.name = "fullstack-backend"
+rootProject.name = "mypins-backend"

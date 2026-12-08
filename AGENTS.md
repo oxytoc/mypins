@@ -1,4 +1,4 @@
-# AGENTS.md — self-pins
+# AGENTS.md — mypins
 
 Персональный сайт фотографа: публичное портфолио (masonry-лента, SSR/SEO) + приватные клиентские галереи по ссылке и 4-значному PIN.
 Стек: Kotlin 2.4 / Ktor 3.1.2 / Exposed / MinIO / PostgreSQL 17 — backend; Angular 21 SSR / Taiga UI 5.15 — frontend.

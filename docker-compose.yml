@@ -4,13 +4,13 @@ services:
     ports:
       - "5432:5432"
     environment:
-      POSTGRES_DB: pinterest
-      POSTGRES_USER: pinterest
-      POSTGRES_PASSWORD: pinterest_dev
+      POSTGRES_DB: mypins
+      POSTGRES_USER: mypins
+      POSTGRES_PASSWORD: mypins_dev
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U pinterest"]
+      test: ["CMD-SHELL", "pg_isready -U mypins"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -32,9 +32,9 @@ services:
   #   build: ./backend
   #   environment:
   #     PORT: "8080"
-  #     DB_URL: jdbc:postgresql://postgres:5432/pinterest
-  #     DB_USER: pinterest
-  #     DB_PASSWORD: pinterest_dev
+  #     DB_URL: jdbc:postgresql://postgres:5432/mypins
+  #     DB_USER: mypins
+  #     DB_PASSWORD: mypins_dev
   #   depends_on: [postgres]
 
   # frontend:
